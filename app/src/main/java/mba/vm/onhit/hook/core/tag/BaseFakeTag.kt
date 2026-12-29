@@ -30,13 +30,20 @@ abstract class BaseFakeTag {
         returnCode: IntArray
     ): ByteArray? = null
 
+    /**
+     * 构造 TagEndpoint 的动态代理。
+     *
+     * 接口列表由平台实际使用的 TagEndpoint 类型决定（见 NfcServiceHook）：AOSP 是
+     * `DeviceHost$TagEndpoint`，华为 EMUI 是 `HwDeviceHost$TagEndpoint`，两者互不继承。
+     */
     fun makeEndpoint(
         nfcClassloader: ClassLoader,
-        tagEndpointInterface: Class<*>
+        tagEndpointInterfaces: Array<Class<*>>
     ): Any {
+        require(tagEndpointInterfaces.isNotEmpty()) { "tagEndpointInterfaces must not be empty" }
         return Proxy.newProxyInstance(
             nfcClassloader,
-            arrayOf(tagEndpointInterface),
+            tagEndpointInterfaces,
             FakeTagEndpointHandler(this, FakeTagSession())
         )
     }
